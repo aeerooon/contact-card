@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f7">
+<meta name="description" content="Aeron, Computer Engineer building across full-stack, computer vision and embedded systems.">
+<title>Aeron | Computer Engineer</title>
+<script>
+  /* Set the theme before first paint so there is no flash. */
+  try {
+    var t = localStorage.getItem('aeron-profile-theme');
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f5f5f7; --card: #fff; --raised: #f1f1f4; --ink: #1d1d1f; --muted: #5c5f66;
+    --line: #e2e2e8; --btn: #1d1d1f; --btn-ink: #fff;
+    --accent-rgb: 10 132 255;
+    --dot-rgb: 110 110 125; --dot-a: .26;
+    --shadow: 0 2px 5px rgb(0 0 0 / 10%), 0 30px 74px rgb(0 0 0 / 19%);
+    --ease: cubic-bezier(.2, .75, .25, 1);
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #000; --card: #1c1c1e; --raised: #2a2a2d; --ink: #f5f5f7; --muted: #a1a1a8;
+    --line: #38383c; --btn: #f5f5f7; --btn-ink: #1d1d1f;
+    --dot-rgb: 190 190 205; --dot-a: .2;
+    --shadow: 0 3px 7px rgb(0 0 0 / 45%), 0 32px 78px rgb(0 0 0 / 65%);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { min-width: 320px; background: var(--page); }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    min-height: 100vh; min-height: 100svh; margin: 0; padding: 84px 14px 26px;
+    background: var(--page); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased; transition: background-color .3s, color .3s;
+  }
+  #bg { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+  html.no-canvas body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgb(var(--dot-rgb) / var(--dot-a)) 1px, transparent 1.3px);
+    background-size: 28px 28px;
+  }
+  :focus-visible { outline: 3px solid rgb(30 32 30 / 38%); outline-offset: 3px; }
+
+  .flip-shell {
+    position: relative; z-index: 1; width: min(100%, 430px); perspective: 1400px;
+    transform-style: preserve-3d; transition: transform .85s cubic-bezier(.2,.75,.25,1);
+  }
+  .flip-shell.is-flipped { transform: rotateY(180deg); }
+  .card {
+    position: relative; z-index: 1; display: grid; justify-items: center; gap: 22px;
+    width: 100%; padding: 34px 24px 34px;
+    border: 1px solid var(--line); border-radius: 28px; background: var(--card);
+    box-shadow: var(--shadow); text-align: center;
+    animation: arrive .6s var(--ease) both;
+    backface-visibility: hidden;
+    transition: background-color .3s, border-color .3s, box-shadow .3s;
+  }
+  .qr-card {
+    position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 14px;
+    padding: 30px 24px; border: 1px solid var(--line); border-radius: 28px; background: var(--card);
+    box-shadow: var(--shadow); text-align: center; transform: rotateY(180deg); backface-visibility: hidden;
+  }
+  .qr-card h2 { margin: 0; font-size: 24px; letter-spacing: -.04em; }
+  .qr-card p { max-width: 290px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  #contact-qr { width: min(100%, 230px); height: auto; padding: 12px; border-radius: 12px; background: #fff; color: #111; box-shadow: 0 14px 30px rgb(0 0 0 / 24%); }
+  .qr-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
+  .info { display: grid; justify-items: inherit; gap: 0; }
+
+  .theme-toggle {
+    position: fixed; z-index: 3; top: 20px; right: 22px; display: grid; width: 48px; height: 48px; place-items: center;
+    padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--raised); color: var(--ink);
+    box-shadow: 0 8px 18px rgb(0 0 0 / 26%), 0 3px 7px rgb(0 0 0 / 14%);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform .25s var(--ease), background-color .3s, border-color .3s;
+  }
+  .theme-toggle:active { transform: scale(.94); }
+  .theme-icons { position: relative; display: grid; width: 22px; height: 22px; place-items: center; }
+  .theme-icons svg { position: absolute; width: 21px; height: 21px; transition: transform .5s var(--ease), opacity .25s; }
+  .sun { color: #d99100; }
+  .moon { color: #1683ff; opacity: 0; transform: rotate(-100deg) scale(.5); }
+  html[data-theme="dark"] .sun { opacity: 0; transform: rotate(100deg) scale(.5); }
+  html[data-theme="dark"] .moon { opacity: 1; transform: none; }
+
+  .photo {
+    width: clamp(140px, 40vw, 170px); aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: var(--raised);
+    box-shadow: 0 0 0 2px var(--card), 0 22px 46px rgb(0 0 0 / 40%), 0 7px 16px rgb(0 0 0 / 22%);
+    transition: transform .5s var(--ease), box-shadow .3s;
+  }
+  .portrait { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 38%; transform: scale(1.2); }
+  .portrait[hidden], .fallback[hidden] { display: none; }
+  .fallback { display: grid; width: 100%; height: 100%; place-items: center; font-size: 64px; font-weight: 750; letter-spacing: -.08em; }
+
+  .role { margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+  h1 { margin: 0; font-size: clamp(42px, 12vw, 58px); font-weight: 780; letter-spacing: -.055em; line-height: 1.04; }
+  .name-swap { display: grid; min-width: 6ch; min-height: 1.04em; overflow: hidden; }
+  .name-swap span { grid-area: 1 / 1; transition: transform .48s cubic-bezier(.22, 1, .36, 1), opacity .3s ease, filter .3s ease; }
+  .name-hover { opacity: 0; filter: blur(3px); transform: translateY(32%) scale(.97); }
+  .name-swap.is-welcome .name-default { opacity: 0; filter: blur(3px); transform: translateY(-32%) scale(.97); }
+  .name-swap.is-welcome .name-hover { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
+  .motto { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  .motto strong { color: var(--ink); font-weight: 750; }
+
+  .skills, .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .skills { margin-top: 20px; }
+  .skill {
+    padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--raised);
+    font: 650 12.5px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    box-shadow: 0 8px 18px rgb(0 0 0 / 25%), 0 3px 7px rgb(0 0 0 / 13%);
+    transition: transform .25s var(--ease), box-shadow .25s, background-color .3s;
+  }
+  .actions { margin-top: 22px; gap: 10px; }
+  .btn {
+    display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 8px; padding: 0 20px;
+    border: 1px solid transparent; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 650;
+    box-shadow: 0 6px 14px rgb(0 0 0 / 18%), 0 2px 5px rgb(0 0 0 / 9%);
+    text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform .25s var(--ease), box-shadow .25s, background-color .3s, color .3s, border-color .3s;
+  }
+  .btn.primary { background: var(--btn); color: var(--btn-ink); box-shadow: 0 10px 22px rgb(0 0 0 / 30%), 0 3px 7px rgb(0 0 0 / 16%); }
+  .btn.ghost { border-color: var(--line); background: transparent; color: var(--ink); }
+  .btn:active { transform: scale(.97); }
+  .status { min-height: 1.5em; margin: 10px 0 0; color: var(--muted); font-size: 13px; font-weight: 650; }
+  .status:not(:empty) { animation: pop .35s var(--ease); }
+  .footer { position: relative; z-index: 1; display: grid; justify-items: center; gap: 12px; color: var(--muted); text-align: center; }
+  .credit { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; font-weight: 550; }
+  .credit svg { width: 14px; height: 14px; color: var(--ink); }
+  .social-links { display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .social-link {
+    display: grid; width: 42px; height: 42px; place-items: center; border: 0; border-radius: 50%;
+    background: transparent; color: var(--ink); transition: transform .25s var(--ease), color .3s;
+  }
+  .social-link svg { width: 18px; height: 18px; }
+  .social-link:hover { transform: translateY(-2px) scale(1.12); }
+  .social-link:active { transform: scale(.96); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 14px 26px rgb(0 0 0 / 31%), 0 4px 8px rgb(0 0 0 / 17%); }
+    .skill:hover { transform: translateY(-2px) scale(1.06); box-shadow: 0 9px 19px rgb(0 0 0 / 24%), 0 3px 6px rgb(0 0 0 / 10%); }
+    .theme-toggle:hover { transform: scale(1.08); box-shadow: 0 12px 24px rgb(0 0 0 / 32%), 0 4px 8px rgb(0 0 0 / 18%); }
+    .photo:hover { transform: scale(1.03); box-shadow: 0 0 0 4px var(--card), 0 0 0 5px var(--line), 0 30px 56px rgb(0 0 0 / 44%), 0 8px 17px rgb(0 0 0 / 24%); }
+  }
+
+  .rise { animation: arrive .6s var(--ease) both; animation-delay: calc(var(--i) * 70ms + 120ms); }
+  @keyframes arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  @media (min-width: 820px) {
+    body { padding: 40px 32px; }
+    .flip-shell { width: min(100%, 780px); }
+    .card {
+      grid-template-columns: 230px 1fr; align-items: center; justify-items: start; gap: 48px;
+      width: 100%; padding: 52px; text-align: left;
+    }
+    .qr-card { grid-template-columns: 1fr 260px; align-items: center; justify-items: start; gap: 20px 48px; padding: 52px; text-align: left; }
+    .qr-card h2, .qr-card p, .qr-actions { grid-column: 1; }
+    #contact-qr { grid-column: 2; grid-row: 1 / span 3; }
+    .photo { width: 230px; }
+    .skills, .actions { justify-content: flex-start; }
+    .theme-toggle { top: 24px; right: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to dark mode" title="Toggle dark mode">
+  <span class="theme-icons" aria-hidden="true">
+    <svg class="sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" fill="none"><path d="M20.2 15.3A8.5 8.5 0 0 1 8.7 3.8a8.5 8.5 0 1 0 11.5 11.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </span>
+</button>
+<div class="flip-shell" id="flip-shell">
+<main class="card" id="profile-front" aria-labelledby="name">
+  <div class="photo rise" style="--i:0">
+    <img class="portrait" id="profile-photo" src="profile.jpg" alt="Portrait of Aeron" width="230" height="230">
+    <span class="fallback" id="avatar-fallback" aria-hidden="true" hidden>A</span>
+  </div>
+
+  <div class="info">
+    <p class="role rise" style="--i:1">Computer Engineer</p>
+    <h1 class="rise" style="--i:2" id="name" aria-label="Aeron"><span class="name-swap" aria-hidden="true"><span class="name-default">Aeron</span><span class="name-hover">Welcome!</span></span></h1>
+    <p class="motto rise" style="--i:3">I build, I break, I fix, I make it <strong>work</strong>.</p>
+    <ul class="skills rise" style="--i:5" aria-label="Technical skills">
+      <li class="skill">Full-Stack</li><li class="skill">Computer Vision</li><li class="skill">Embedded Systems</li>
+    </ul>
+    <div class="actions rise" style="--i:6">
+      <button class="btn primary" id="save-contact" type="button">
+        Save Contact
+      </button>
+      <button class="btn ghost" id="show-qr" type="button" aria-controls="qr-back">Show QR</button>
+    </div>
+    <p class="status" id="save-status" role="status" aria-live="polite"></p>
+  </div>
+</main>
+<section class="qr-card" id="qr-back" aria-labelledby="qr-title" aria-hidden="true" inert>
+  <h2 id="qr-title">Save contact</h2>
+  <p>Scan this code with your phone camera to add Aeron to your contacts.</p>
+  <svg id="contact-qr" viewBox="0 0 41 41" role="img" aria-label="QR code for Aeron Aranda’s contact card">
+    <rect width="41" height="41" fill="#fff"/>
+    <path id="contact-qr-modules" fill="#111" d=""/>
+  </svg>
+  <div class="qr-actions"><button class="btn primary" id="hide-qr" type="button">Back to profile</button></div>
+</section>
+</div>
+<footer class="footer" aria-label="Footer">
+  <p class="credit">© 2026 Aeron Aranda</p>
+  <nav class="social-links" aria-label="Social links">
+    <a class="social-link" href="https://github.com/aeerooon" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.75-1.32-3.75-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 .1.68 2.62 3.47 2.01.1-.72.39-1.22.71-1.5-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.12-1.44 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.62 5.23-5.11 5.51.4.35.75 1.02.75 2.05v3.04c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+    </a>
+    <a class="social-link" href="https://www.linkedin.com/in/aeerooon/?isSelfProfile=true" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.2 3.4a2.2 2.2 0 1 1-4.4 0 2.2 2.2 0 0 1 4.4 0ZM1.2 7.2h3.7v15.2H1.2zM7.2 7.2h3.6v2.1h.1c.5-1 1.8-2.4 3.8-2.4 4.1 0 4.9 2.7 4.9 6.2v9.3h-3.8v-8.2c0-2-.1-4.5-2.8-4.5s-3.2 2.2-3.2 4.4v8.3H7.2z"/></svg>
+    </a>
+    <a class="social-link" href="mailto:aranda.aeron13@gmail.com" aria-label="Email Aeron Aranda">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="m3.5 6 8.5 7 8.5-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </nav>
+</footer>
+
+<style>.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}</style>
+<script>
+(() => {
+  const root = document.documentElement;
+  const $ = (id) => document.getElementById(id);
+
+  /* Background: interactive dot grid, original vanilla-canvas code inspired by the React Bits "Dot Grid" effect. */
+  const bg = (() => {
+    const canvas = $('bg');
+    const ctx = canvas.getContext && canvas.getContext('2d');
+    if (!ctx) { root.classList.add('no-canvas'); return { refresh() {} }; }
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const coarse = matchMedia('(pointer: coarse)');
+    const TAU = Math.PI * 2, RADIUS = 150, PUSH = 14, R0 = 1.5;
+    const ptr = { x: -1e4, y: -1e4 };
+    let W, H, gap, n, X, Y, OX, OY, T, base = [110, 110, 125], baseA = .26, acc = [10, 132, 255];
+    let raf = 0, last = 0, moving = false;
+
+    function readColors() {
+      const s = getComputedStyle(root);
+      const nums = (v) => s.getPropertyValue(v).trim().split(/\s+/).map(Number);
+      base = nums('--dot-rgb'); acc = nums('--accent-rgb'); baseA = parseFloat(s.getPropertyValue('--dot-a'));
+    }
+    function target(i, now) {
+      const corner = Math.pow(Math.max(0, 1 - Math.hypot(X[i], Y[i]) / (Math.min(W, H) * .5)), 2) * .65;
+      const d = Math.hypot(X[i] - ptr.x, Y[i] - ptr.y);
+      const near = d < RADIUS ? Math.pow(1 - d / RADIUS, 2) : 0;
+      const idle = coarse.matches && !reduced.matches ? .2 * (.5 + .5 * Math.sin(now / 1400 + X[i] * .012 + Y[i] * .009)) : 0;
+      return Math.max(corner, near, idle);
+    }
+    function build() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = innerWidth; H = innerHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      gap = W < 640 ? 36 : 28;
+      const cols = Math.ceil(W / gap) + 1, rows = Math.ceil(H / gap) + 1;
+      n = cols * rows;
+      X = new Float32Array(n); Y = new Float32Array(n); OX = new Float32Array(n); OY = new Float32Array(n); T = new Float32Array(n);
+      const x0 = (W - (cols - 1) * gap) / 2, y0 = (H - (rows - 1) * gap) / 2;
+      for (let i = 0; i < n; i++) { X[i] = x0 + (i % cols) * gap; Y[i] = y0 + Math.floor(i / cols) * gap; T[i] = target(i, 0); }
+    }
+    function step(now) {
+      moving = false;
+      for (let i = 0; i < n; i++) {
+        const tt = target(i, now);
+        T[i] += (tt - T[i]) * .14;
+        const dx = X[i] - ptr.x, dy = Y[i] - ptr.y, d = Math.hypot(dx, dy);
+        let tx = 0, ty = 0;
+        if (d < RADIUS && d > .1) { const f = (1 - d / RADIUS) * PUSH; tx = dx / d * f; ty = dy / d * f; }
+        OX[i] += (tx - OX[i]) * .12; OY[i] += (ty - OY[i]) * .12;
+        if (Math.abs(tt - T[i]) > .002 || Math.abs(tx - OX[i]) > .02 || Math.abs(ty - OY[i]) > .02) moving = true;
+      }
+    }
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = `rgba(${base[0]},${base[1]},${base[2]},${baseA})`;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) if (T[i] < .03) { const x = X[i] + OX[i], y = Y[i] + OY[i]; ctx.moveTo(x + R0, y); ctx.arc(x, y, R0, 0, TAU); }
+      ctx.fill();
+      for (let i = 0; i < n; i++) {
+        const t = Math.min(T[i], 1);
+        if (t < .03) continue;
+        const r = Math.round(base[0] + (acc[0] - base[0]) * t), g = Math.round(base[1] + (acc[1] - base[1]) * t), b = Math.round(base[2] + (acc[2] - base[2]) * t);
+        ctx.fillStyle = `rgba(${r},${g},${b},${baseA + (.95 - baseA) * t})`;
+        ctx.beginPath(); ctx.arc(X[i] + OX[i], Y[i] + OY[i], R0 + t * 2.2, 0, TAU); ctx.fill();
+      }
+    }
+    function frame(now) {
+      raf = 0;
+      const ambient = coarse.matches && !reduced.matches;
+      if (ambient && now - last < 32) { raf = requestAnimationFrame(frame); return; }
+      last = now;
+      if (!reduced.matches) step(now);
+      draw();
+      if (!reduced.matches && (moving || ambient) && !document.hidden) raf = requestAnimationFrame(frame);
+    }
+    const wake = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); };
+    const aim = (e) => { if (reduced.matches) return; ptr.x = e.clientX; ptr.y = e.clientY; wake(); };
+    const leave = () => { ptr.x = ptr.y = -1e4; wake(); };
+
+    addEventListener('pointermove', aim, { passive: true });
+    addEventListener('pointerdown', aim, { passive: true });
+    addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') leave(); });
+    addEventListener('pointercancel', leave);
+    addEventListener('blur', leave);
+    root.addEventListener('mouseleave', leave);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else wake(); });
+    let timer; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { build(); wake(); }, 150); });
+    reduced.addEventListener('change', () => { build(); wake(); });
+
+    build();
+    return { refresh() { readColors(); wake(); } };
+  })();
+
+  /* Theme */
+  const toggle = $('theme-toggle'), meta = document.querySelector('meta[name="theme-color"]');
+  const KEY = 'aeron-profile-theme', system = matchMedia('(prefers-color-scheme: dark)');
+  const saved = () => { try { const v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : null; } catch { return null; } };
+  function applyTheme(theme, save) {
+    const dark = theme === 'dark';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    toggle.setAttribute('aria-checked', String(dark));
+    toggle.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} mode`);
+    meta.setAttribute('content', dark ? '#000000' : '#f5f5f7');
+    if (save) { try { localStorage.setItem(KEY, theme); } catch { /* theme still works without storage */ } }
+    bg.refresh();
+  }
+  applyTheme(saved() || (system.matches ? 'dark' : 'light'));
+  toggle.addEventListener('click', () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true));
+  system.addEventListener('change', (e) => { if (!saved()) applyTheme(e.matches ? 'dark' : 'light'); });
+
+  /* Briefly show Welcome! on a five-second cycle; leave motion off when requested by the OS. */
+  const nameSwap = document.querySelector('.name-swap');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let welcomeTimer;
+  setInterval(() => {
+    if (reducedMotion.matches || document.hidden || $('flip-shell').classList.contains('is-flipped')) return;
+    nameSwap.classList.add('is-welcome');
+    clearTimeout(welcomeTimer);
+    welcomeTimer = setTimeout(() => nameSwap.classList.remove('is-welcome'), 8000);
+  }, 16000);
+
+  /* Local QR generator: QR Code version 4-L, byte mode, with a short MECARD contact payload. */
+  function makeContactQr(payload) {
+    const size = 33, dataSize = 80, eccSize = 20;
+    const modules = Array.from({ length: size }, () => Array(size).fill(false));
+    const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+    const set = (x, y, dark, isFunction = true) => {
+      if (x < 0 || y < 0 || x >= size || y >= size) return;
+      modules[y][x] = Boolean(dark);
+      if (isFunction) reserved[y][x] = true;
+    };
+    for (const [cx, cy] of [[3, 3], [29, 3], [3, 29]]) {
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const distance = Math.max(Math.abs(dx), Math.abs(dy));
+        set(cx + dx, cy + dy, distance !== 2 && distance !== 4);
+      }
+    }
+    for (let i = 8; i < size - 8; i++) { set(i, 6, i % 2 === 0); set(6, i, i % 2 === 0); }
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      set(26 + dx, 26 + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const format = () => {
+      const data = 1 << 3; // Error correction level L, mask pattern 0.
+      let remainder = data << 10;
+      for (let bit = 14; bit >= 10; bit--) if ((remainder >>> bit) & 1) remainder ^= 0x537 << (bit - 10);
+      const bits = ((data << 10) | remainder) ^ 0x5412;
+      for (let i = 0; i <= 5; i++) set(8, i, (bits >>> i) & 1);
+      set(8, 7, (bits >>> 6) & 1); set(8, 8, (bits >>> 7) & 1); set(7, 8, (bits >>> 8) & 1);
+      for (let i = 9; i < 15; i++) set(14 - i, 8, (bits >>> i) & 1);
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, (bits >>> i) & 1);
+      for (let i = 8; i < 15; i++) set(8, size - 15 + i, (bits >>> i) & 1);
+      set(8, size - 8, true);
+    };
+    format();
+    const input = Array.from(new TextEncoder().encode(payload));
+    if (input.length > 78) throw new Error('Contact QR payload is too long.');
+    const bits = [];
+    const append = (value, length) => { for (let i = length - 1; i >= 0; i--) bits.push((value >>> i) & 1); };
+    append(4, 4); append(input.length, 8);
+    for (const byte of input) append(byte, 8);
+    for (let i = 0; i < Math.min(4, dataSize * 8 - bits.length); i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let byte = 0; for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j]; data.push(byte);
+    }
+    for (let pad = 0; data.length < dataSize; pad++) data.push(pad % 2 === 0 ? 0xec : 0x11);
+    const multiply = (a, b) => {
+      let result = 0;
+      while (b) {
+        if (b & 1) result ^= a;
+        b >>>= 1; a <<= 1;
+        if (a & 0x100) a ^= 0x11d;
+      }
+      return result;
+    };
+    const generator = [1];
+    let alpha = 1;
+    for (let i = 0; i < eccSize; i++) {
+      const next = Array(generator.length + 1).fill(0);
+      for (let j = 0; j < generator.length; j++) {
+        next[j] ^= generator[j]; next[j + 1] ^= multiply(generator[j], alpha);
+      }
+      generator.splice(0, generator.length, ...next);
+      alpha = multiply(alpha, 2);
+    }
+    const ecc = Array(eccSize).fill(0);
+    for (const byte of data) {
+      const factor = byte ^ ecc[0]; ecc.shift(); ecc.push(0);
+      for (let i = 0; i < eccSize; i++) ecc[i] ^= multiply(generator[i + 1], factor);
+    }
+    const codewords = data.concat(ecc);
+    let bitIndex = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right--;
+      const upward = ((right + 1) & 2) === 0;
+      for (let vertical = 0; vertical < size; vertical++) {
+        const y = upward ? size - 1 - vertical : vertical;
+        for (let offset = 0; offset < 2; offset++) {
+          const x = right - offset;
+          if (!reserved[y][x]) {
+            let value = bitIndex < codewords.length * 8 ? (codewords[bitIndex >>> 3] >>> (7 - (bitIndex & 7))) & 1 : 0;
+            bitIndex++;
+            if ((x + y) % 2 === 0) value ^= 1;
+            set(x, y, value, false);
+          }
+        }
+      }
+    }
+    format();
+    let path = '';
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      if (modules[y][x]) path += `M${x + 4} ${y + 4}h1v1h-1z`;
+    }
+    return path;
+  }
+  const contactQr = 'MECARD:N:Aeron Aranda;ORG:Computer Engineer;EMAIL:aranda.aeron13@gmail.com;;';
+  $('contact-qr-modules').setAttribute('d', makeContactQr(contactQr));
+
+  const flipShell = $('flip-shell'), frontFace = $('profile-front'), qrFace = $('qr-back');
+  $('show-qr').addEventListener('click', () => {
+    flipShell.classList.add('is-flipped'); frontFace.inert = true; frontFace.setAttribute('aria-hidden', 'true');
+    qrFace.inert = false; qrFace.setAttribute('aria-hidden', 'false'); $('hide-qr').focus();
+  });
+  $('hide-qr').addEventListener('click', () => {
+    flipShell.classList.remove('is-flipped'); qrFace.inert = true; qrFace.setAttribute('aria-hidden', 'true');
+    frontFace.inert = false; frontFace.setAttribute('aria-hidden', 'false'); $('show-qr').focus();
+  });
+
+  /* Photo fallback: show the letter "A" if profile.jpg is missing */
+  const photo = $('profile-photo'), fallback = $('avatar-fallback');
+  const showFallback = () => { photo.hidden = true; fallback.hidden = false; };
+  photo.addEventListener('error', showFallback, { once: true });
+  if (photo.complete && photo.naturalWidth === 0) showFallback();
+
+  /* Save Contact: build a vCard in JS, wrap it in a Blob and trigger a download */
+  const status = $('save-status');
+  $('save-contact').addEventListener('click', () => {
+    const vcard = [
+      'BEGIN:VCARD', 'VERSION:3.0', 'N:Aeron;;;;', 'FN:Aeron', 'TITLE:Computer Engineer',
+      'EMAIL;TYPE=INTERNET:aranda.aeron13@gmail.com', 'URL:https://github.com/aeerooon', 'END:VCARD', ''
+    ].join('\r\n');
+    const url = URL.createObjectURL(new Blob([vcard], { type: 'text/vcard;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'aeron.vcf'; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = 'Contact file downloaded';
+    setTimeout(() => { status.textContent = ''; }, 2400);
+  });
+})();
+</script>
+</body>
+</html>
